@@ -1,13 +1,12 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
-import { useNavigate } from "react-router-dom";
+import Navbar from "../components/Navbar.jsx";
 
 function Profile() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
-  const navigate = useNavigate();
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -44,22 +43,9 @@ function Profile() {
     }
   };
 
-  const handleLogout = async () => {
-    try {
-      const token = localStorage.getItem("token");
-      await axios.post(
-        "http://localhost:5000/api/auth/logout",
-        {},
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-    } finally {
-      localStorage.removeItem("token");
-      navigate("/login");
-    }
-  };
-
   return (
     <div>
+      <Navbar />
       <h2>Profile</h2>
       {message && <p style={{ color: "green" }}>{message}</p>}
       {error && <p style={{ color: "red" }}>{error}</p>}
@@ -84,7 +70,6 @@ function Profile() {
         </div>
         <button type="submit">Update Profile</button>
       </form>
-      <button onClick={handleLogout}>Logout</button>
     </div>
   );
 }
