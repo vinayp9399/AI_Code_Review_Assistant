@@ -14,5 +14,22 @@ model User {
   password  String
   createdAt DateTime @default(now()) @map("created_at")
 
+  projects Project[]
+
   @@map("users")
+}
+
+model Project {
+  id          Int      @id @default(autoincrement())
+  userId      Int      @map("user_id")
+  projectName String   @map("project_name")
+  githubUrl   String?  @map("github_url")
+  sourceCode  String?  @map("source_code")
+  fileName    String?  @map("file_name")
+  filePath    String?  @map("file_path")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@map("projects")
 }

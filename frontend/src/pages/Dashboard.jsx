@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar.jsx";
 
 function Dashboard() {
@@ -41,7 +42,9 @@ function Dashboard() {
         )}
       </div>
 
-      <button>+ New Code Review</button>
+      <Link to="/submit">
+        <button>+ New Code Review</button>
+      </Link>
     </div>
   );
 }
