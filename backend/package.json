@@ -17,7 +17,10 @@
     "@prisma/client": "^7.8.0",
     "jsonwebtoken": "^9.0.3",
     "bcryptjs": "^3.0.3",
-    "multer": "^2.2.0"
+    "multer": "^2.2.0",
+    "eslint": "^10.7.0",
+    "@eslint/js": "^10.0.1",
+    "globals": "^17.7.0"
   },
   "devDependencies": {
     "nodemon": "^3.1.14",

@@ -29,7 +29,37 @@ model Project {
   filePath    String?  @map("file_path")
   createdAt   DateTime @default(now()) @map("created_at")
 
-  user User @relation(fields: [userId], references: [id])
+  user    User     @relation(fields: [userId], references: [id])
+  reviews Review[]
 
   @@map("projects")
+}
+
+model Review {
+  id           Int      @id @default(autoincrement())
+  projectId    Int      @map("project_id")
+  reviewType   String   @map("review_type")
+  overallScore Int?     @map("overall_score")
+  summary      String?
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  project  Project         @relation(fields: [projectId], references: [id])
+  findings ReviewFinding[]
+
+  @@map("reviews")
+}
+
+model ReviewFinding {
+  id           Int     @id @default(autoincrement())
+  reviewId     Int     @map("review_id")
+  severity     String
+  issue        String
+  explanation  String?
+  suggestedFix String? @map("suggested_fix")
+  fileName     String? @map("file_name")
+  lineNumber   Int?    @map("line_number")
+
+  review Review @relation(fields: [reviewId], references: [id])
+
+  @@map("review_findings")
 }
