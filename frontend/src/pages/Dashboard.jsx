@@ -1,18 +1,36 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import axios from "axios";
 import Navbar from "../components/Navbar.jsx";
 
 function Dashboard() {
   const [searchTerm, setSearchTerm] = useState("");
   const [filter, setFilter] = useState("all");
+  const [projects, setProjects] = useState([]);
+  const [error, setError] = useState("");
 
-  // Review data will be wired up to the backend in a later day of the schedule.
-  const reviews = [];
+  useEffect(() => {
+    const fetchProjects = async () => {
+      try {
+        const token = localStorage.getItem("token");
+        const response = await axios.get("http://localhost:5000/api/projects", {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        setProjects(response.data.projects);
+      } catch (err) {
+        setError(err.response?.data?.message || "Failed to load projects");
+      }
+    };
+
+    fetchProjects();
+  }, []);
 
   return (
     <div>
       <Navbar />
       <h2>Dashboard</h2>
+
+      {error && <p style={{ color: "red" }}>{error}</p>}
 
       <div>
         <input
@@ -30,15 +48,23 @@ function Dashboard() {
       </div>
 
       <div>
-        {reviews.length === 0 ? (
+        {projects.length === 0 ? (
           <p>No reviews yet.</p>
         ) : (
-          reviews.map((review) => (
-            <div key={review.id}>
-              <span>{review.projectName}</span>
-              <span> - Score: {review.overallScore}</span>
-            </div>
-          ))
+          projects.map((project) => {
+            const latestReview = project.reviews[0];
+            return (
+              <div key={project.id}>
+                <span>{project.projectName}</span>
+                <span>
+                  {" - "}
+                  Score: {latestReview ? latestReview.overallScore : "Not analyzed yet"}
+                </span>
+                <span> </span>
+                <Link to={`/projects/${project.id}`}>View</Link>
+              </div>
+            );
+          })
         )}
       </div>
 

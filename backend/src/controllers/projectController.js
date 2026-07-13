@@ -62,6 +62,11 @@ async function listProjects(req, res) {
         projectName: true,
         fileName: true,
         createdAt: true,
+        reviews: {
+          orderBy: { createdAt: "desc" },
+          take: 1,
+          select: { overallScore: true, reviewType: true, createdAt: true },
+        },
       },
     });
 
