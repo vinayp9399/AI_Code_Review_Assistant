@@ -27,12 +27,17 @@ function ResetPassword() {
   };
 
   return (
-    <div>
-      <h2>Reset Password</h2>
-      {message && <p style={{ color: "green" }}>{message}</p>}
-      {error && <p style={{ color: "red" }}>{error}</p>}
-      <form onSubmit={handleSubmit}>
-        <div>
+    <div className="auth-page">
+      <div className="auth-card">
+        <div className="auth-brand">
+          <span className="auth-brand-mark">AI</span>
+          <span className="auth-brand-name">Code Review Assistant</span>
+        </div>
+
+        <h2>Set a new password</h2>
+        {message && <p className="success-text">{message}</p>}
+        {error && <p className="error-text">{error}</p>}
+        <form onSubmit={handleSubmit}>
           <label>Reset Token</label>
           <input
             type="text"
@@ -40,8 +45,7 @@ function ResetPassword() {
             onChange={(e) => setToken(e.target.value)}
             required
           />
-        </div>
-        <div>
+
           <label>New Password</label>
           <input
             type="password"
@@ -49,9 +53,14 @@ function ResetPassword() {
             onChange={(e) => setNewPassword(e.target.value)}
             required
           />
-        </div>
-        <button type="submit">Reset Password</button>
-      </form>
+
+          <div style={{ marginTop: "1.5rem" }}>
+            <button type="submit" style={{ width: "100%" }}>
+              Reset Password
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }

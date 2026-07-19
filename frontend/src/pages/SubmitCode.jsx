@@ -60,37 +60,51 @@ function SubmitCode() {
   };
 
   return (
-    <div>
+    <div className="app-shell">
       <Navbar />
-      <h2>Submit Code for Review</h2>
-      {message && <p style={{ color: "green" }}>{message}</p>}
-      {error && <p style={{ color: "red" }}>{error}</p>}
-      <form onSubmit={handleSubmit}>
-        <div>
-          <label>Project Name</label>
-          <input
-            type="text"
-            value={projectName}
-            onChange={(e) => setProjectName(e.target.value)}
-            required
-          />
+      <main className="app-content">
+        <div className="page-header">
+          <div className="page-header-text">
+            <span className="eyebrow">New review</span>
+            <h2>Submit code for review</h2>
+            <p className="page-header-meta">Paste a snippet or upload a source file to get started.</p>
+          </div>
         </div>
-        <div>
-          <label>Paste Code</label>
-          <textarea
-            rows={10}
-            value={sourceCode}
-            onChange={(e) => setSourceCode(e.target.value)}
-            placeholder="Paste your source code here..."
-          />
+
+        {message && <p className="success-text">{message}</p>}
+        {error && <p className="error-text">{error}</p>}
+
+        <div className="card">
+          <form className="form-wide" onSubmit={handleSubmit}>
+            <label>Project Name</label>
+            <input
+              type="text"
+              value={projectName}
+              onChange={(e) => setProjectName(e.target.value)}
+              placeholder="e.g. checkout-service"
+              required
+            />
+
+            <label>Paste Code</label>
+            <textarea
+              className="code-input"
+              rows={12}
+              value={sourceCode}
+              onChange={(e) => setSourceCode(e.target.value)}
+              placeholder="// Paste your source code here..."
+            />
+
+            <div className="submit-divider">or</div>
+
+            <label>Upload File</label>
+            <input type="file" onChange={handleFileChange} />
+
+            <div style={{ marginTop: "1.5rem" }}>
+              <button type="submit">Submit for Review</button>
+            </div>
+          </form>
         </div>
-        <p>or</p>
-        <div>
-          <label>Upload File</label>
-          <input type="file" onChange={handleFileChange} />
-        </div>
-        <button type="submit">Submit for Review</button>
-      </form>
+      </main>
     </div>
   );
 }

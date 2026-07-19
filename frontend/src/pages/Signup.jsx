@@ -26,11 +26,16 @@ function Signup() {
   };
 
   return (
-    <div>
-      <h2>Sign Up</h2>
-      {error && <p style={{ color: "red" }}>{error}</p>}
-      <form onSubmit={handleSubmit}>
-        <div>
+    <div className="auth-page">
+      <div className="auth-card">
+        <div className="auth-brand">
+          <span className="auth-brand-mark">AI</span>
+          <span className="auth-brand-name">Code Review Assistant</span>
+        </div>
+
+        <h2>Create your account</h2>
+        {error && <p className="error-text">{error}</p>}
+        <form onSubmit={handleSubmit}>
           <label>Name</label>
           <input
             type="text"
@@ -38,8 +43,7 @@ function Signup() {
             onChange={(e) => setName(e.target.value)}
             required
           />
-        </div>
-        <div>
+
           <label>Email</label>
           <input
             type="email"
@@ -47,8 +51,7 @@ function Signup() {
             onChange={(e) => setEmail(e.target.value)}
             required
           />
-        </div>
-        <div>
+
           <label>Password</label>
           <input
             type="password"
@@ -56,12 +59,17 @@ function Signup() {
             onChange={(e) => setPassword(e.target.value)}
             required
           />
-        </div>
-        <button type="submit">Sign Up</button>
-      </form>
-      <p>
-        Already have an account? <Link to="/login">Login</Link>
-      </p>
+
+          <div style={{ marginTop: "1.5rem" }}>
+            <button type="submit" style={{ width: "100%" }}>
+              Sign Up
+            </button>
+          </div>
+        </form>
+        <p className="auth-footer-link">
+          Already have an account? <Link to="/login">Log in</Link>
+        </p>
+      </div>
     </div>
   );
 }

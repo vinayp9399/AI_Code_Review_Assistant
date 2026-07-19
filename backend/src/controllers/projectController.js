@@ -1,5 +1,7 @@
 const prisma = require("../config/prisma");
 
+const MAX_PROJECT_NAME_LENGTH = 200;
+
 // Submit pasted code
 async function submitCode(req, res) {
   try {
@@ -7,6 +9,12 @@ async function submitCode(req, res) {
 
     if (!projectName || !sourceCode) {
       return res.status(400).json({ message: "Project name and source code are required" });
+    }
+
+    if (projectName.length > MAX_PROJECT_NAME_LENGTH) {
+      return res
+        .status(400)
+        .json({ message: `Project name must be under ${MAX_PROJECT_NAME_LENGTH} characters` });
     }
 
     const project = await prisma.project.create({
@@ -32,6 +40,12 @@ async function uploadCode(req, res) {
       return res.status(400).json({ message: "Project name is required" });
     }
 
+    if (projectName.length > MAX_PROJECT_NAME_LENGTH) {
+      return res
+        .status(400)
+        .json({ message: `Project name must be under ${MAX_PROJECT_NAME_LENGTH} characters` });
+    }
+
     if (!req.file) {
       return res.status(400).json({ message: "A file is required" });
     }
@@ -51,11 +65,24 @@ async function uploadCode(req, res) {
   }
 }
 
-// List projects submitted by the logged-in user
+// List projects submitted by the logged-in user, with optional search
+// (by project name) and severity filter (by any finding in any review)
 async function listProjects(req, res) {
   try {
+    const { search, severity } = req.query;
+
+    const where = { userId: req.userId };
+
+    if (search) {
+      where.projectName = { contains: search, mode: "insensitive" };
+    }
+
+    if (severity && severity !== "all") {
+      where.reviews = { some: { findings: { some: { severity } } } };
+    }
+
     const projects = await prisma.project.findMany({
-      where: { userId: req.userId },
+      where,
       orderBy: { createdAt: "desc" },
       select: {
         id: true,
@@ -95,9 +122,31 @@ async function getProject(req, res) {
   }
 }
 
+// Delete a project (and its reviews/findings, via cascading delete)
+async function deleteProject(req, res) {
+  try {
+    const { id } = req.params;
+
+    const project = await prisma.project.findFirst({
+      where: { id: Number(id), userId: req.userId },
+    });
+
+    if (!project) {
+      return res.status(404).json({ message: "Project not found" });
+    }
+
+    await prisma.project.delete({ where: { id: project.id } });
+
+    res.status(200).json({ message: "Project deleted successfully" });
+  } catch (error) {
+    res.status(500).json({ message: "Something went wrong", error: error.message });
+  }
+}
+
 module.exports = {
   submitCode,
   uploadCode,
   listProjects,
   getProject,
+  deleteProject,
 };

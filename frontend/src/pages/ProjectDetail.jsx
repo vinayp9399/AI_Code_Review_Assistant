@@ -2,6 +2,14 @@ import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import axios from "axios";
 import Navbar from "../components/Navbar.jsx";
+import ScoreRing from "../components/ScoreRing.jsx";
+
+const REVIEW_TYPE_LABELS = {
+  static: "Static Analysis",
+  ai: "AI Code Review",
+  complexity: "Complexity Analysis",
+  documentation: "Documentation",
+};
 
 function ProjectDetail() {
   const { id } = useParams();
@@ -11,6 +19,8 @@ function ProjectDetail() {
   const [message, setMessage] = useState("");
   const [runningStatic, setRunningStatic] = useState(false);
   const [runningAI, setRunningAI] = useState(false);
+  const [runningComplexity, setRunningComplexity] = useState(false);
+  const [runningDocs, setRunningDocs] = useState(false);
 
   const fetchData = async () => {
     try {
@@ -79,59 +89,142 @@ function ProjectDetail() {
     }
   };
 
+  const handleComplexityAnalyze = async () => {
+    setError("");
+    setMessage("");
+    setRunningComplexity(true);
+
+    try {
+      const token = localStorage.getItem("token");
+      await axios.post(
+        `http://localhost:5000/api/reviews/complexity-analyze/${id}`,
+        {},
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      setMessage("Complexity analysis complete");
+      await fetchData();
+    } catch (err) {
+      setError(err.response?.data?.message || "Complexity analysis failed");
+    } finally {
+      setRunningComplexity(false);
+    }
+  };
+
+  const handleGenerateDocs = async () => {
+    setError("");
+    setMessage("");
+    setRunningDocs(true);
+
+    try {
+      const token = localStorage.getItem("token");
+      await axios.post(
+        `http://localhost:5000/api/reviews/document/${id}`,
+        {},
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+      setMessage("Documentation generated");
+      await fetchData();
+    } catch (err) {
+      setError(err.response?.data?.message || "Documentation generation failed");
+    } finally {
+      setRunningDocs(false);
+    }
+  };
+
   if (!project) {
     return (
-      <div>
+      <div className="app-shell">
         <Navbar />
-        {error ? <p style={{ color: "red" }}>{error}</p> : <p>Loading...</p>}
+        <main className="app-content">
+          {error ? <p className="error-text">{error}</p> : <p className="loading-state">Loading...</p>}
+        </main>
       </div>
     );
   }
 
+  const latestReview = reviews[0];
+
   return (
-    <div>
+    <div className="app-shell">
       <Navbar />
-      <h2>{project.projectName}</h2>
-
-      {message && <p style={{ color: "green" }}>{message}</p>}
-      {error && <p style={{ color: "red" }}>{error}</p>}
-
-      <button onClick={handleStaticAnalyze} disabled={runningStatic}>
-        {runningStatic ? "Running Static Analysis..." : "Run Static Analysis"}
-      </button>
-      <button onClick={handleAIAnalyze} disabled={runningAI}>
-        {runningAI ? "Running AI Review..." : "Run AI Code Review"}
-      </button>
-
-      {reviews.length === 0 ? (
-        <p>No reviews yet. Run an analysis above to generate one.</p>
-      ) : (
-        reviews.map((review) => (
-          <div key={review.id}>
-            <h3>
-              {review.reviewType === "static" ? "Static Analysis" : "AI Code Review"}
-            </h3>
-            <p>Overall Score: {review.overallScore}</p>
-            <p>{review.summary}</p>
-
-            {review.findings.length === 0 ? (
-              <p>No issues found.</p>
-            ) : (
-              <ul>
-                {review.findings.map((finding) => (
-                  <li key={finding.id}>
-                    [{finding.severity}] {finding.issue} - {finding.explanation}
-                    {finding.lineNumber ? ` (line ${finding.lineNumber})` : ""}
-                    {finding.suggestedFix ? (
-                      <div>Suggested fix: {finding.suggestedFix}</div>
-                    ) : null}
-                  </li>
-                ))}
-              </ul>
-            )}
+      <main className="app-content">
+        <div className="page-header">
+          <div className="page-header-text">
+            <span className="eyebrow">Project</span>
+            <h2>{project.projectName}</h2>
+            <p className="page-header-meta">
+              {project.fileName ? `File: ${project.fileName}` : "Pasted code"} · Submitted{" "}
+              {new Date(project.createdAt).toLocaleDateString()}
+            </p>
           </div>
-        ))
-      )}
+          <ScoreRing score={latestReview ? latestReview.overallScore : null} size={64} />
+        </div>
+
+        {message && <p className="success-text">{message}</p>}
+        {error && <p className="error-text">{error}</p>}
+
+        <div className="analysis-toolbar">
+          <button onClick={handleStaticAnalyze} disabled={runningStatic}>
+            {runningStatic ? "Running..." : "Run Static Analysis"}
+          </button>
+          <button onClick={handleAIAnalyze} disabled={runningAI}>
+            {runningAI ? "Running..." : "Run AI Code Review"}
+          </button>
+          <button onClick={handleComplexityAnalyze} disabled={runningComplexity}>
+            {runningComplexity ? "Running..." : "Run Complexity Analysis"}
+          </button>
+          <button onClick={handleGenerateDocs} disabled={runningDocs}>
+            {runningDocs ? "Generating..." : "Generate Documentation"}
+          </button>
+        </div>
+
+        {reviews.length === 0 ? (
+          <div className="empty-state">
+            <p>No reviews yet.</p>
+            <p>Run an analysis above to generate your first report.</p>
+          </div>
+        ) : (
+          reviews.map((review) => (
+            <div key={review.id} className="card">
+              <div className="card-row" style={{ alignItems: "flex-start" }}>
+                {review.overallScore !== null && (
+                  <ScoreRing score={review.overallScore} />
+                )}
+                <div className="card-row-main">
+                  <span className="badge badge-type">
+                    {REVIEW_TYPE_LABELS[review.reviewType] || review.reviewType}
+                  </span>
+                  <p>{review.summary}</p>
+
+                  {review.findings.length === 0 ? (
+                    <p style={{ color: "var(--color-text-muted)" }}>No issues found.</p>
+                  ) : (
+                    <ul className="findings-list">
+                      {review.findings.map((finding) => (
+                        <li key={finding.id} className="finding-item">
+                          <span className={`badge badge-${finding.severity}`}>
+                            {finding.severity}
+                          </span>
+                          <span className="finding-issue">{finding.issue}</span>
+                          {finding.lineNumber ? (
+                            <span className="finding-line"> · line {finding.lineNumber}</span>
+                          ) : null}
+                          <p>{finding.explanation}</p>
+                          {finding.suggestedFix ? (
+                            <div className="finding-fix">
+                              <strong>Suggested fix:</strong> {finding.suggestedFix}
+                            </div>
+                          ) : null}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+              </div>
+            </div>
+          ))
+        )}
+      </main>
     </div>
   );
 }

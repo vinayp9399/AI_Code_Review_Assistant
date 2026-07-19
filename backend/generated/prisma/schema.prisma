@@ -1,0 +1,68 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now()) @map("created_at")
+
+  projects Project[]
+
+  @@map("users")
+}
+
+model Project {
+  id          Int      @id @default(autoincrement())
+  userId      Int      @map("user_id")
+  projectName String   @map("project_name")
+  githubUrl   String?  @map("github_url")
+  sourceCode  String?  @map("source_code")
+  fileName    String?  @map("file_name")
+  filePath    String?  @map("file_path")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user    User     @relation(fields: [userId], references: [id])
+  reviews Review[]
+
+  @@index([userId])
+  @@map("projects")
+}
+
+model Review {
+  id           Int      @id @default(autoincrement())
+  projectId    Int      @map("project_id")
+  reviewType   String   @map("review_type")
+  overallScore Int?     @map("overall_score")
+  summary      String?
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  project  Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  findings ReviewFinding[]
+
+  @@index([projectId])
+  @@map("reviews")
+}
+
+model ReviewFinding {
+  id           Int     @id @default(autoincrement())
+  reviewId     Int     @map("review_id")
+  severity     String
+  issue        String
+  explanation  String?
+  suggestedFix String? @map("suggested_fix")
+  fileName     String? @map("file_name")
+  lineNumber   Int?    @map("line_number")
+
+  review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+
+  @@index([reviewId])
+  @@map("review_findings")
+}

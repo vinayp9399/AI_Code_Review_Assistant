@@ -44,32 +44,44 @@ function Profile() {
   };
 
   return (
-    <div>
+    <div className="app-shell">
       <Navbar />
-      <h2>Profile</h2>
-      {message && <p style={{ color: "green" }}>{message}</p>}
-      {error && <p style={{ color: "red" }}>{error}</p>}
-      <form onSubmit={handleUpdate}>
-        <div>
-          <label>Name</label>
-          <input
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            required
-          />
+      <main className="app-content">
+        <div className="page-header">
+          <div className="page-header-text">
+            <span className="eyebrow">Account</span>
+            <h2>Profile</h2>
+            <p className="page-header-meta">Update your name and email address.</p>
+          </div>
         </div>
-        <div>
-          <label>Email</label>
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
+
+        {message && <p className="success-text">{message}</p>}
+        {error && <p className="error-text">{error}</p>}
+
+        <div className="card">
+          <form onSubmit={handleUpdate}>
+            <label>Name</label>
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+            />
+
+            <label>Email</label>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+            />
+
+            <div style={{ marginTop: "1.5rem" }}>
+              <button type="submit">Update Profile</button>
+            </div>
+          </form>
         </div>
-        <button type="submit">Update Profile</button>
-      </form>
+      </main>
     </div>
   );
 }
